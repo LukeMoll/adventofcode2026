@@ -1,0 +1,7 @@
+# Contains copy-pasted puzzle descriptions for offline solving
+doc/
+
+# For obvious reasons!
+input/
+
+*.out

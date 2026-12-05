@@ -8,7 +8,7 @@ using Count_Type = unsigned;
 int main(void)
 {
     // TODO: construct std::filesystem::path first and assert it exists
-    auto ifstream = std::ifstream("input/day01.txt");
+    std::ifstream ifstream {"input/day01.txt"};
 
     auto counts = std::unordered_map<Id_Type, Count_Type>();
 
