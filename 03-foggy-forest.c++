@@ -78,8 +78,7 @@ uint16_t countSquares(const Map_Type& map)
 
 std::pair<Coord_Type, Coord_Type> getOtherCorners(const Coord_Type c1, const Coord_Type c3)
 {
-    // we could really do with some vector types :/
-
+    // TODO: the maths is much easier to start with two adjacent corners, rather than opposite.
     Coord_Type diagonal {c3.first - c1.first, c3.second - c1.second};
 
     if (diagonal.first % 2 != 0 || diagonal.second % 2 != 0)
@@ -91,13 +90,10 @@ std::pair<Coord_Type, Coord_Type> getOtherCorners(const Coord_Type c1, const Coo
 
     Coord_Type halfDiag {diagonal.first / 2, diagonal.second / 2 };
 
-
     // vector from c1 -> c2
-    // halfDiag + halfDiag.swap()
-    Coord_Type c1c2 {halfDiag.first + halfDiag.second, halfDiag.first + halfDiag.second};
+    Coord_Type c1c2 {halfDiag.first - halfDiag.second, halfDiag.first + halfDiag.second};
     // vector from c1 -> c4
-    // halfDiag - halfDiag.swap()
-    Coord_Type c1c4 {halfDiag.first - halfDiag.second, halfDiag.second - halfDiag.first};
+    Coord_Type c1c4 {halfDiag.first + halfDiag.second, halfDiag.second - halfDiag.first};
 
     Coord_Type c2 {c1.first + c1c2.first, c1.second + c1c2.second};
     Coord_Type c4 {c1.first + c1c4.first, c1.second + c1c4.second};
@@ -111,26 +107,33 @@ void getPossibleCorners(const Map_Type& map, const uint16_t x1, const uint16_t y
 
     // TODO: check bounds for this iteration -- it shouldn't
     //       create duplicate-able rotations.
-    // TODO: just iterate over map.coords for c3 and check bounds else continue.
-    for (auto x3 = x1 + 1; x3<map.width; x3++) {
-        for (auto y3 = y1 + 1; y3 < map.height; y3++) {
-            Coord_Type c3{x3,y3};
+    for (const auto c3 : map.coords) {
+        if (c3.first <= c1.first || c3.second < c1.second)
+        {
+            continue;
+        }
+        if (map.width <= c3.first || map.height <= c3.second)
+        {
+            continue;
+        }
 
-            try {
-                const auto p_c2c4 = getOtherCorners(c1, c3);
-                const Coord_Type c2 = p_c2c4.first;
-                const Coord_Type c4 = p_c2c4.second;
+        try {
+            const auto p_c2c4 = getOtherCorners(c1, c3);
+            const Coord_Type c2 = p_c2c4.first;
+            const Coord_Type c4 = p_c2c4.second;
 
-                if (c2 == c3 || c3 == c4) {continue;}
-
-                corners.push_back({c2,c3,c4});
-            }
-            catch (OffGridError& e)
-            {
+            if (c2 == c3 || c3 == c4) {
                 continue;
             }
+
+            corners.push_back({c2,c3,c4});
+        }
+        catch (OffGridError& e)
+        {
+            continue;
         }
     }
+    
 }
 
 
@@ -149,23 +152,17 @@ uint16_t countRotatedSquared(const Map_Type& map)
          Start with 0* rotation (and different radii?) and then keep going until 89* rotation
          */
         getPossibleCorners(map, x, y, otherCorners);
-        std::println("{},{} -> {} possible squares", x,y, otherCorners.size());
         for (const auto t_c2c3c4 : otherCorners)
         {
             const auto c2 = std::get<0> (t_c2c3c4);
             const auto c3 = std::get<1> (t_c2c3c4);
             const auto c4 = std::get<2> (t_c2c3c4);
 
-            std::println("Checking c2 {},{}: {}", c2.first, c2.second, map.coords.contains(c2));
-            std::println("Checking c3 {},{}: {}", c3.first, c3.second, map.coords.contains(c3));
-            std::println("Checking c4 {},{}: {}", c4.first, c4.second, map.coords.contains(c4));
-
             if( map.coords.contains(std::get<0>(t_c2c3c4)) &&
                 map.coords.contains(std::get<1>(t_c2c3c4)) &&
                 map.coords.contains(std::get<2>(t_c2c3c4))) {
                 squares++;
             }
-            std::println();
         }
     }
     return squares;
@@ -271,20 +268,20 @@ int main(void)
         "#######", 196
     };
 
-    std::println(" Examples:");
+    std::println("Examples:");
     const auto egs = {
         eg14,
-        // eg15,
-        // eg16,
-        // eg17,
+        eg15,
+        eg16,
+        eg17,
     };
     for (const auto& eg : egs) 
     {
         std::istringstream iss {eg.first};
         const auto map = parseMap(iss);
         std::println("{}", eg.first);
-        std::println(" {}x{}", map.width, map.height);
-        std::println(" {} squares (expected {})", countRotatedSquared(map), eg.second);
+        std::println("{}x{}", map.width, map.height);
+        std::println("{} squares (expected {})", countRotatedSquared(map), eg.second);
         std::println();
     }
 
