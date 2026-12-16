@@ -54,8 +54,11 @@ int main(void)
 	Example_Type eg4 {"??bg?v??", 4};
 	Example_Type eg5 {"??b?????", 1};
 	Example_Type eg6 {"???", 1};
+	Example_Type eg7 {
+		"rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", 16
+	};
 
-	for (const auto& [barcode, expected] : {eg1,eg2,eg3,eg4,eg5,eg6})
+	for (const auto& [barcode, expected] : {eg1,eg2,eg3,eg4,eg5,eg6,eg7})
 	{
 		std::println("'{}': {} (expected {})", barcode, calculateMinInstructions(barcode), expected);	
 	}
@@ -65,9 +68,11 @@ int main(void)
 	std::ifstream ifstream {input};
 	
 	unsigned total = 0;
+	std::string concatenated {};
 	std::string line{};
 	while (std::getline(ifstream, line))
 	{
+		concatenated.append(line);
 		auto res = calculateMinInstructions(line);
 		if (res > 0)
 		{
@@ -79,4 +84,6 @@ int main(void)
 		}
 	}
 	std::println("Part 1: {}", total);
+	std::print("Part 2: ");
+	std::println("{}", calculateMinInstructions(concatenated));
 }
