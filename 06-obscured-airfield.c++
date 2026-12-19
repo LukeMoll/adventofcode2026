@@ -8,6 +8,8 @@
 #include <vector>
 #include <set>
 #include <sstream>
+#include <filesystem>
+#include <fstream>
 
 using Id = unsigned;
 constexpr Id INVALID {0};
@@ -352,6 +354,8 @@ Id findCenter(const AdjacencyMap& map)
 
 int main(void)
 {
+    std::filesystem::path input {"input/day06.txt"};
+
     std::pair<std::istringstream,Id> example { 
         "7-8\n"
         "6-9,8\n"
@@ -368,5 +372,11 @@ int main(void)
     const auto [square, squareMiddle] = makeSquareMap(squareSize);
     std::println("{}-Square: {} (Expected {})", squareSize, findCenter(square), squareMiddle);
 
-    
+    std::println("Part 1:");
+
+    std::print("Answer: ");
+    auto ifstream = std::ifstream(input);
+    const auto map = buildAdjacencyMap(ifstream);
+    const Id center = findCenter(map);
+    std::println("{}", center);;
 }
