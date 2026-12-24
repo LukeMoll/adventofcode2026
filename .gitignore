@@ -4,4 +4,4 @@ doc/
 # For obvious reasons!
 input/
 
-*.out
+out/
