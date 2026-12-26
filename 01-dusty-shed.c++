@@ -1,6 +1,7 @@
 #include <print>
 #include <fstream>
 #include <unordered_map>
+#include <list>
 
 using Id_Type = unsigned;
 using Count_Type = unsigned;
@@ -31,47 +32,66 @@ int main(void)
         }
     }
 
-    // These initialisers could fail if the first ID is the 1st/2nd most/least popular
-    auto top1 = counts.begin();
-    auto top2 = counts.begin();
-    auto top3 = counts.begin();
+    std::list<std::unordered_map<Id_Type, Count_Type>::const_iterator> lTop3, lBottom3;
 
-    auto bottom1 = counts.begin();
-    auto bottom2 = counts.begin();
-    auto bottom3 = counts.begin();
-
-    for (auto it=counts.begin(); it != counts.end(); it++)
+    size_t nTop = 0;
+    size_t nBottom = 0;
+    for (auto countsIt=counts.begin(); countsIt != counts.end(); countsIt++)
     {
-        const auto [id, count] = *it;
+        const auto [id, count] = *countsIt;
 
-        if (count > top1->second) {
-            top3 = top2;
-            top2 = top1;
-            top1 = it;
-        }
-        else if (count > top2->second)
+        bool topFound = false;
+        for (auto topIt = lTop3.begin(); topIt != lTop3.end(); topIt++)
         {
-            top3 = top2;
-            top2 = it;
+            // we should abandon this loop after 3 iterations.
+            if (count > (*topIt)->second)
+            {
+                lTop3.insert(topIt, countsIt);
+                topFound = true;
+                nTop++;
+                break;
+            }
         }
-        else if (count > top3->second)
+        if (!topFound && nTop < 3)
         {
-            top3 = it;
+            lTop3.insert(lTop3.end(), countsIt);
+            nTop++;
         }
-        
-        if (count < bottom1->second) {
-            bottom3 = bottom2;
-            bottom2 = bottom1;
-            bottom1 = it;
+
+        bool bottomFound = false;
+        for (auto bottomIt = lBottom3.begin(); bottomIt != lBottom3.end(); bottomIt++)
+        {
+            // Identical to the upper section, but using <.
+            if (count < (*bottomIt)->second)
+            {
+                lBottom3.insert(bottomIt, countsIt);
+                bottomFound = true;
+                nBottom++;
+                break;
+            }
         }
-        else if (count < bottom2->second) {
-            bottom3 = bottom2;
-            bottom2 = it;
-        }
-        if (count < bottom3->second) {
-            bottom3 = it;
+        if (!bottomFound && nBottom < 3)
+        {
+            lBottom3.insert(lBottom3.end(), countsIt);
+            nBottom++;
         }
     }
+
+    if (lTop3.size() < 3 || lTop3.size() < 3)
+    {
+        std::println("Assertion error!");
+        std::exit(1);
+    }
+
+    auto it = lTop3.begin();
+    const auto top1 = *(it++);
+    const auto top2 = *(it++);
+    const auto top3 = *(it);
+
+    it = lBottom3.begin();
+    const auto bottom1 = *(it++);
+    const auto bottom2 = *(it++);
+    const auto bottom3 = *(it);
 
     if (top1 == top2 || top2 == top3) {
         std::println("Assertion error");
