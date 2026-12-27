@@ -5,3 +5,6 @@ doc/
 input/
 
 out/
+
+compile_commands.json
+gcm.cache/
