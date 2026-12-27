@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-OPTS="-std=c++23 -Wall -Wextra"
+MODULES="-fmodules -fsearch-include-path bits/std.cc"
 
 mkdir -p out/
-g++ $OPTS $1 -o out/$(basename "$1" .c++)
+g++ $MODULES -std=c++23 -Wall -Wextra $1 -o out/$(basename "$1" .c++)

@@ -1,10 +1,9 @@
-#include <print>
-#include <fstream>
-#include <unordered_map>
-#include <list>
+import std;
 
 using Id_Type = unsigned;
 using Count_Type = unsigned;
+
+using std::size_t;
 
 int main(void)
 {
