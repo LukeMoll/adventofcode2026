@@ -5,6 +5,7 @@ doc/
 input/
 
 out/
+*.o
 
 compile_commands.json
 gcm.cache/

@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
+set -e
 
 CXX="bear -a -- g++"
+OPTS="-std=c++23 -fmodules -Wall -Wextra"
 
-MODULES="-fmodules -fsearch-include-path bits/std.cc"
+if ! [[ -d "gcm.cache" ]]; then
+    # Precompile std module
+    echo "gcm.cache/ not found, compiling std module..."
+    $CXX $OPTS -fsearch-include-path -c bits/std.cc
+fi
 
 mkdir -p out/
-$CXX $MODULES -std=c++23 -Wall -Wextra $1 -o out/$(basename "$1" .c++)
+$CXX $OPTS $1 -o out/$(basename "$1" .c++)
